@@ -16,6 +16,22 @@ shared_ptr<T> Game::Room::getActor(string id) {
 	return nullptr;
 }
 
+// Find an actor by a specific query
+template <typename T>
+shared_ptr<T> Game::findActor(Room* room, const string& query) {
+	// Iterate through the room's actors and find one that matches the query
+	for (const auto& actor : room->actors) {
+		string actorName = actor->getName();
+		lowercase(actorName);
+		if (actorName.find(query) != string::npos) {
+			auto casted = dynamic_pointer_cast<T>(actor);
+			if (casted)
+				return casted;
+		}
+	}
+	return nullptr;
+}
+
 // Spawn an actor in the specified room
 template <typename T>
 void Game::spawnActor(string id, shared_ptr<T> actor) {

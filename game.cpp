@@ -65,6 +65,8 @@ void Game::initSetup() {
 	actionSyns["examine"] = "look";
 	actionSyns["inspect"] = "look";
 	actionSyns["see"]     = "look";
+
+	actionSyns["open"]   = "search";
 }
 
 // Begin the game
@@ -110,6 +112,7 @@ void Game::initGame() {
     waitForSeconds(2.0f);
     cout << "Your journey begins." << endl;
     waitForSeconds(1.0f);
+	player = make_shared<Player>(pName);
     look();
 
 	// Begin input loop
@@ -648,7 +651,7 @@ void Game::move(Direction dir) {
 // Describe the current room
 void Game::look() {
 	const Room& room = getRoomRef();
-	cout << room.desc << endl;
+	look(room.ID);
 }
 
 
@@ -691,7 +694,7 @@ int Game::getRoll(unsigned int damage) {
 	* (Game::randint(0, 1) == 1) ? -1 : 1;
 }
 
-// Return a lowercase version of the passed string
+// Generate a lowercase version of the passed string
 void Game::lowercase(string& s) {
 	transform(s.begin(), s.end(), s.begin(), [](unsigned char c) {
             return tolower(c);

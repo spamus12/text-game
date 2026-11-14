@@ -109,6 +109,7 @@ private:
 	static void handleGo(const string& target);		// Moves the player
 	static void handleTake(const string& target);		// Takes an item from a room
 	static void handleLook(const string& target);		// Examines an item or room
+	static void handleSearch(const string& target);		// Search an inventory
 
 
 public:
@@ -205,6 +206,10 @@ public:
 
 	// Use an algorithm to find an item based on a query
 	static shared_ptr<Item> findItem(Room* room, const string& query);
+
+	// Use an algorithm to find an actor based on a query
+	template <typename T>
+	static shared_ptr<T> findActor(Room* room, const string& query);
 
 	/* Getter functions */
 
