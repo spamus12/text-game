@@ -328,7 +328,8 @@ void Player::setSpeed(int amount) {
 /* Body class */
 Body::Body(string _ID, string _name, vector<shared_ptr<Item>> _inventory) :
 	Actor(_ID, _name),
-	inventory{ _inventory }
+	inventory{ _inventory },
+	searched{ false }
 {
 
 	// Define default examine function
@@ -375,7 +376,8 @@ vector<shared_ptr<Item>>& Body::getInventory() {
 /* Box class */
 Box::Box(string _ID, string _name, vector<shared_ptr<Item>> _inventory) :
 	Actor(_ID, _name),
-	inventory{ _inventory }
+	inventory{ _inventory },
+	searched{ false }
 {
 
 	// Define default examine function

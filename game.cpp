@@ -81,6 +81,9 @@ void Game::initGame() {
 		return;
 	}
 
+	playerX = 0;
+	playerY = 0;
+
 	// Intro sequence variables and items
 	string pName{""};
 
@@ -114,6 +117,9 @@ void Game::initGame() {
     waitForSeconds(1.0f);
 	player = make_shared<Player>(pName);
     look();
+
+	// Initialize the player
+	player = make_shared<Player>(pName);
 
 	// Begin input loop
 	string input{};
@@ -252,7 +258,7 @@ void Game::spawnItem(int x, int y, shared_ptr<Item> item) {
 	room->items.push_back(item);
 }
 
-// Remove an item from the specified room
+// Remove an item from the specified room / inventory
 void Game::removeItem(Room* room, string iName) {
 	Inventory newItems{};
 	bool found{ false };
@@ -269,6 +275,23 @@ void Game::removeItem(Room* room, string iName) {
 		return;
 	}
 	room->items = newItems;
+}
+void Game::removeItem(ItemSet& inventory, string iName) {
+	ItemSet newItems{};
+	bool found{ false };
+	for (int i = 0; i < inventory.size(); i++) {
+		if (inventory[i]->getName() == iName && !found) {
+			found = true;
+		}
+		else {
+			newItems.push_back(inventory[i]);
+		}
+	}
+	if (!found) {
+		cout << "Item '" << iName << "' not found." << endl;
+		return;
+	}
+	inventory = newItems;
 }
 
 // Print the specified room's description and list all actors and items
@@ -320,6 +343,9 @@ const void Game::look(string id) {
 }
 const void Game::look(int x, int y) {
 	look(getRoomPtr(x, y)->ID);
+}
+const void Game::look() {
+	look(getRoomPtr(playerX, playerY)->ID);
 }
 
 // Combat healthbar forward declaration
@@ -657,7 +683,7 @@ void Game::look() {
 
 /* Other functions */
 
-// RNG implementation
+// RNG implementation (inclusive)
 random_device rd;
 mt19937 gen(rd());
 const int Game::randint(int floor, int top) {
@@ -691,7 +717,7 @@ const void Game::prompt(string& s, bool ignoreCaps) {
 // Calculate variable damage roll
 int Game::getRoll(unsigned int damage) {
 	return Game::randint(1, max(static_cast<int>(damage % 5), 1))
-	* (Game::randint(0, 1) == 1) ? -1 : 1;
+	* ((Game::randint(0, 1) == 1) ? -1 : 1);
 }
 
 // Generate a lowercase version of the passed string
