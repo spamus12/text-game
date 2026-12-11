@@ -18,6 +18,9 @@ class Player;
 // Define game action function type
 using CommandFunc = function<void(const string&)>;
 
+// Define inventory vector
+using Inventory = vector<shared_ptr<Item>>;
+
 
 enum Direction {
 	NORTH,
@@ -50,7 +53,7 @@ private:
 		vector<shared_ptr<Actor>> actors;
 
 		// A set of all items in the room
-		vector<shared_ptr<Item>> items;
+		Inventory items;
 
 		// Constructor
 		Room(string _ID, int _x, int _y, string _desc) :
@@ -206,6 +209,7 @@ public:
 
 	// Use an algorithm to find an item based on a query
 	static shared_ptr<Item> findItem(Room* room, const string& query);
+	static shared_ptr<Item> findItem(Inventory inventory, const string& query);
 
 	// Use an algorithm to find an actor based on a query
 	template <typename T>

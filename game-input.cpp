@@ -174,6 +174,119 @@ void Game::handleLook(const string& target) {
 
 }
 
+
+// Searches an inventory
+void Game::handleSearch(const string& target) {
+    
+    // If no target, then abort
+    if (target == "") {
+        cout << "Search what?" << endl;
+        return;
+    }
+
+    // Types of inventories
+    enum TargetType {
+        BODY,
+        BOX
+    };
+
+    // Inventory data storage
+    TargetType targetType{};
+    string targetName{ "" };
+    string targetID{};
+    Inventory targetItems{};
+
+    Room* room = getRoomPtr();
+    // First, search for any bodies in the room
+    shared_ptr<Body> body = findActor<Body>(room, target);
+    if (body != nullptr) {
+        targetType = BODY;
+        targetName = body->getName();
+        targetID = body->getID();
+        targetItems = body->getInventory();
+    }
+
+    // Secondly, search for any boxes in the room
+    // Run only if a body wasn't found
+    if (body == nullptr) {
+        shared_ptr<Box> box = findActor<Box>(room, target);
+        if (box != nullptr) {
+            targetType = BOX;
+            targetName = box->getName();
+            targetID = box->getID();
+            targetItems = box->getInventory();
+        }
+    }
+
+    // If nothing was found, then abort
+    if (targetName == "") {
+        cout << "I don't know what you mean by '" << target << ".'" << endl;
+        return;
+    }
+
+    // If the inventory is empty, abort
+    if (targetItems.size() == 0) {
+        cout << "The " << targetName << " is empty." << endl;
+        return;
+    }
+
+    // Once an inventory has been found, display its inventory
+    cout << "You begin to search the " << targetName << "..." << endl;
+    waitForSeconds(1);
+
+    // Prompt the player to pick an item from the list. Then print the
+    // inventory again and keep looping until the player cancels or
+    // there are no items left.
+    string choice{};
+    while (targetItems.size() > 0) {
+
+        // Print items
+        for (shared_ptr<Item> item : targetItems) {
+            cout << " - " << item->getName() << endl;
+        }
+        cout << endl;
+
+        // Prompt player
+        cout << "Choose an item to take or say 'back' to cancel." << endl;
+        prompt(choice);
+
+        // If choice is 'back', then return
+        if (choice == "back") {
+            return;
+        }
+
+        // Get a pointer to the item
+        shared_ptr<Item> item = findItem(targetItems, choice);
+        if (item == nullptr) {
+            cout << "I don't know what you mean by '" << choice << ".'\n\nItems:" << endl;;
+            continue;
+        }
+
+        // Take it from the original actor
+        if (targetType == BODY) {
+            shared_ptr<Body> actor = room->getActor<Body>(targetID);
+            actor->take(item->getName());
+            targetItems = actor->getInventory();
+        } else {
+            shared_ptr<Box> actor = room->getActor<Box>(targetID);
+            actor->take(item->getName());
+            targetItems = actor->getInventory();
+        }
+
+        // Give it to the player
+        cout << "You take the " << item->getName() << "." << endl;
+        player->give(item);
+
+        // Prepare for the next loop
+        if (targetItems.size() > 0)
+            cout << "\nRemaining items:" << endl;
+
+    }
+    cout << "You back away from the " << targetName << "." << endl;
+    cout << endl;
+
+}
+
 // Find an item in a room based on a specific query
 shared_ptr<Item> Game::findItem(Room* room, const string& query) {
     // Go through and find one that contains the query
@@ -182,6 +295,19 @@ shared_ptr<Item> Game::findItem(Room* room, const string& query) {
         lowercase(itemName);
         if (itemName.find(query) != string::npos) {
             return room->items[item];
+        }
+    }
+    return nullptr;
+
+}
+// Find an item in an inventory based on a specific query
+shared_ptr<Item> Game::findItem(Inventory inventory, const string& query) {
+    // Go through and find one that contains the query
+    for (int item = 0; item < inventory.size(); item++) {
+        string itemName = inventory[item]->getName();
+        lowercase(itemName);
+        if (itemName.find(query) != string::npos) {
+            return inventory[item];
         }
     }
     return nullptr;

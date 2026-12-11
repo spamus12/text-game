@@ -44,4 +44,11 @@ void setup() {
 	auto bomb = make_shared<Support>("Bomb", "An explosive device.", ATTACK, 20);
 	auto potion = make_shared<Support>("Potion", "A healing potion.", HEAL, 5);
 
+	auto chest = make_shared<Box>(
+		"Chest1",
+		"Wooden box",
+		vector<shared_ptr<Item>>{ potion, bomb }
+	);
+	Game::spawnActor("Start", chest);
+
 }

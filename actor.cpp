@@ -355,13 +355,14 @@ shared_ptr<Item> Body::take(string iName) {
 	shared_ptr<Item> theItem{};
 	bool found = false;
 	for (auto it = inventory.begin(); it < inventory.end(); it++) {
-		if ((*it)->getName() == name && !found) {
+		if ((*it)->getName() == iName && !found) {
 			found = true;
 		}
 		else
 			newInventory.push_back(*it);
 	}
 	if (!found) cout << "Error: item " << iName << " not found." << endl;
+	inventory = newInventory;
 	return theItem;
 }
 
@@ -378,21 +379,16 @@ Box::Box(string _ID, string _name, vector<shared_ptr<Item>> _inventory) :
 {
 
 	// Define default examine function
-	if (inventory.size() == 0)
-		const function<void()> DEFAULT_EXAMINE = [this]() {
-			cout << "It is an empty " << name << '.' << endl;
-			};
-	else
-		const function<void()> DEFAULT_EXAMINE = [this]() {
-			cout << "The " << name << " appears to have some items in it." << endl;
-			};
+	const function<void()> DEFAULT_EXAMINE = [this]() {
+		cout << "The " << name << " appears to be collecting dust." << endl;
+		};
 
 	// Assign examine function
 	fExamine = DEFAULT_EXAMINE;
 
 	// Change the initial description of the box
 	initDesc = "There is ";
-	initDesc += (Game::vowelStart(name) ? "An " : "A ") + name + ".";
+	initDesc += (Game::vowelStart(name) ? "an " : "a ") + name + ".";
 }
 
 // Get the first instance of an item by name and remove it
@@ -402,13 +398,14 @@ shared_ptr<Item> Box::take(string iName) {
 	shared_ptr<Item> theItem{};
 	bool found = false;
 	for (auto it = inventory.begin(); it < inventory.end(); it++) {
-		if ((*it)->getName() == name && !found) {
+		if ((*it)->getName() == iName && !found) {
 			found = true;
 		}
 		else
 			newInventory.push_back(*it);
 	}
 	if (!found) cout << "Error: item " << iName << " not found." << endl;
+	inventory = newInventory;
 	return theItem;
 }
 

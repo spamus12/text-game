@@ -49,7 +49,7 @@ void Game::initSetup() {
 	commandMap["go"] = [](const string& target) { Game::handleGo(target); };
 	commandMap["take"] = [](const string& target) { Game::handleTake(target); };
 	commandMap["look"] = [](const string& target) { Game::handleLook(target); };
-	//commandMap["search"] = [](const string& target) { Game::handleSearch(target); };
+	commandMap["search"] = [](const string& target) { Game::handleSearch(target); };
 	//commandMap["interact"] = [](const string& target) { Game::handleInteract(target); };
 	//commandMap["fight"] = [](const string& target) { Game::handleFight(target); };
 
@@ -216,7 +216,7 @@ void Game::kill(string rID, string aID) {
 	shared_ptr<Character> character = room->getActor<Character>(aID);
 	string newID = aID + "body";
 	string newName = character->getName() + "'s body";
-	vector<shared_ptr<Item>> inventory = character->getInventory();
+	Inventory inventory = character->getInventory();
 
 	// Make the body
 	auto body = make_shared<Body>(newID, newName, inventory);
@@ -254,7 +254,7 @@ void Game::spawnItem(int x, int y, shared_ptr<Item> item) {
 
 // Remove an item from the specified room
 void Game::removeItem(Room* room, string iName) {
-	vector<shared_ptr<Item>> newItems{};
+	Inventory newItems{};
 	bool found{ false };
 	for (int i = 0; i < room->items.size(); i++) {
 		if (room->items[i]->getName() == iName && !found) {
@@ -434,7 +434,7 @@ void Game::initCombat(shared_ptr<Character> enemy, EnemyType eType) {
 				// Use an item
 
 				// Make a vector of all usable items in the player's inventory
-				vector<shared_ptr<Item>> uItems{};
+				Inventory uItems{};
 				for (shared_ptr<Item> item : player->getInventory()) 
 					if (item->getItemType() == HEAL || item->getItemType() == ATTACK)
 						uItems.push_back(item);
