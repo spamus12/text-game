@@ -163,6 +163,7 @@ public:
 
 	// Remove an item from the specified room
 	static void removeItem(Room* room, string iName);
+	static void removeItem(Inventory& inventory, string iName);
 
 	// Print the specified room's description and list all actors and items
 	static const void look(string id);
@@ -184,7 +185,7 @@ public:
 	static void move(Direction dir);
 
 	// Describe the current room
-	static void look();
+	static const void look();
 
 
 	/* Other functions */

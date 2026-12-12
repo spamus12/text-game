@@ -276,8 +276,8 @@ void Game::removeItem(Room* room, string iName) {
 	}
 	room->items = newItems;
 }
-void Game::removeItem(ItemSet& inventory, string iName) {
-	ItemSet newItems{};
+void Game::removeItem(Inventory& inventory, string iName) {
+	Inventory newItems{};
 	bool found{ false };
 	for (int i = 0; i < inventory.size(); i++) {
 		if (inventory[i]->getName() == iName && !found) {
@@ -672,12 +672,6 @@ void Game::move(Direction dir) {
 	}
 
 	moveTo(newX, newY);
-}
-
-// Describe the current room
-void Game::look() {
-	const Room& room = getRoomRef();
-	look(room.ID);
 }
 
 
